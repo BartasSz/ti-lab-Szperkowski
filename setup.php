@@ -5,7 +5,8 @@ require 'baza.php';
 $pdo->exec('CREATE TABLE IF NOT EXISTS uslugi (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     nazwa TEXT NOT NULL,
-    cena INTEGER NOT NULL
+    cena INTEGER NOT NULL,
+    popularnosc INTEGER NOT NULL DEFAULT 0
 )');
 
 
@@ -19,11 +20,11 @@ $pdo->exec('CREATE TABLE IF NOT EXISTS uzytkownicy (
 $pdo->exec('DELETE FROM uslugi');
 
 // Wprowadzanie (INSERT) 4 początkowych usług
-$pdo->exec("INSERT INTO uslugi (nazwa, cena) VALUES 
-    ('Przegląd podstawowy', 120),
-    ('Przegląd rozszerzony', 200),
-    ('Centrowanie koła', 60),
-    ('Wymiana dętki', 30)
+$pdo->exec("INSERT INTO uslugi (nazwa, cena, popularnosc) VALUES 
+    ('Przegląd podstawowy', 120, 45),
+    ('Wymiana dętki', 40, 30),
+    ('Centrowanie koła', 60, 15),
+    ('Serwis pełny', 350, 10)
 ");
 
  
