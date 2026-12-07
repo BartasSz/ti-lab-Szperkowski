@@ -67,6 +67,7 @@ $uslugi = $pdo->query('SELECT nazwa, cena FROM uslugi ORDER BY cena')->fetchAll(
         
         <section id="cennik">
         <h2>Cennik</h2>
+        <p id="status" role="status"></p>
 <table class="price-table">
     <thead>
         <tr>
@@ -74,7 +75,7 @@ $uslugi = $pdo->query('SELECT nazwa, cena FROM uslugi ORDER BY cena')->fetchAll(
             <th class="num">Cena</th>
         </tr>
     </thead>
-    <tbody>
+    <tbody id="cennik-cialo" >
  <?php foreach ($uslugi as $usluga): ?>
         <tr>
             <td><?= htmlspecialchars($usluga['nazwa']) ?></td>
@@ -92,9 +93,7 @@ $uslugi = $pdo->query('SELECT nazwa, cena FROM uslugi ORDER BY cena')->fetchAll(
 <p>Bydgoszcz, ul. Fordońska 123</p>
 <p>Telefon: <a href="tel:+48500100200">500 100 200</a></p>
 <p>E-mail: <a href="mailto:kontakt@szprycha.pl">kontakt@szprycha.pl</a></p>
-<footer id="kontakt">
-    <p>&copy; <?= $rok ?> <?= $firma ?></p>
-</footer>
+<p>© <?= $rok ?> <?= htmlspecialchars($firma) ?></p>
     </footer>
 </body>
 </html>
