@@ -38,8 +38,9 @@ $uslugi = $pdo->query('SELECT id, nazwa, cena FROM uslugi ORDER BY nazwa')->fetc
     <title>Panel CMS - Szprycha</title>
     <link rel="stylesheet"
           href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
-          integrity="sha384-QWTKZyjpPEjISv5WaRU90FeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH"
+          integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH"
           crossorigin="anonymous">
+    <script src="admin.js" defer></script>
 </head>
 <body>
     <nav class="navbar navbar-dark bg-dark mb-4">
@@ -53,6 +54,8 @@ $uslugi = $pdo->query('SELECT id, nazwa, cena FROM uslugi ORDER BY nazwa')->fetc
     </nav>
 
     <div class="container">
+        <div id="komunikat"></div>
+
         <?php if (isset($_GET['ok']) && $_GET['ok'] === 'dodano'): ?>
             <div class="alert alert-success">Usługa została dodana.</div>
         <?php elseif (isset($_GET['ok']) && $_GET['ok'] === 'usunieto'): ?>
@@ -70,7 +73,7 @@ $uslugi = $pdo->query('SELECT id, nazwa, cena FROM uslugi ORDER BY nazwa')->fetc
                             <th>Akcja</th>
                         </tr>
                     </thead>
-                    <tbody>
+                    <tbody id="lista-uslug">
                         <?php foreach ($uslugi as $usluga): ?>
                             <tr>
                                 <td><?= htmlspecialchars($usluga['nazwa']) ?></td>
@@ -90,7 +93,7 @@ $uslugi = $pdo->query('SELECT id, nazwa, cena FROM uslugi ORDER BY nazwa')->fetc
 
             <div class="col-lg-4">
                 <h3>Dodaj usługę</h3>
-                <form method="post">
+                <form id="formularz-dodaj" method="post">
                     <input type="hidden" name="akcja" value="dodaj">
                     <div class="mb-3">
                         <label for="nazwa" class="form-label">Nazwa</label>
