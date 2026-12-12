@@ -3,20 +3,23 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="Pracownia Rowerowa Szprycha w Bydgoszczy — przeglądy, naprawy i cennik usług serwisowych.">
-    <title>Szprycha - serwis rowerowy</title>
+    <meta name="description" content="Pracownia Rowerowa Szprycha w Bydgoszczy — profesjonalne przeglądy, centrowanie kół i przejrzysty cennik serwisu rowerowego.">
+    <title>Szprycha — Pracownia Rowerowa w Bydgoszczy</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
     <script src="app.js" defer></script>
 </head>
 <body>
     <header class="site-header">
         <a class="logo" href="#">
-            <svg viewBox="0 0 120 64" width="72" height="38" role="img" aria-labelledby="logo-tytul">
+            <svg viewBox="0 0 120 64" width="64" height="34" role="img" aria-labelledby="logo-tytul">
                 <title id="logo-tytul">Szprycha</title>
                 <circle cx="28" cy="42" r="18" fill="none" stroke="#4426FF" stroke-width="5"/>
                 <circle cx="92" cy="42" r="18" fill="none" stroke="#4426FF" stroke-width="5"/>
-                <polyline points="28,42 48,14 80,14 92,42" fill="none" stroke="#111" stroke-width="5"/>
-                <polyline points="48,14 60,42 80,14" fill="none" stroke="#111" stroke-width="5"/>
+                <polyline points="28,42 48,14 80,14 92,42" fill="none" stroke="#0B1120" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+                <polyline points="48,14 60,42 80,14" fill="none" stroke="#0B1120" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
             </svg>
             <span>Szprycha</span>
         </a>
@@ -24,45 +27,144 @@
         <nav class="menu" aria-label="Nawigacja główna">
             <a href="#uslugi">Usługi</a>
             <a href="#cennik">Cennik</a>
-            <a href="#kontakt">Kontakt</a>
+            <a href="#kontakt" class="menu-cta">Kontakt</a>
         </nav>
     </header>
 
     <main>
         <section class="hero" aria-label="Wprowadzenie">
-            <h1>Pracownia Rowerowa Szprycha</h1>
-            <p class="hero-lead">
-                Kompleksowy serwis rowerowy w Bydgoszczy. Szybkie przeglądy, precyzyjne centrowanie kół i przejrzysty cennik bez ukrytych kosztów.
-            </p>
-            <a class="btn-primary" href="#cennik">Sprawdź aktualny cennik</a>
+            <div>
+                <p class="powitanie">
+                    <span class="status-dot" aria-hidden="true"></span>
+                    Otwarte dzisiaj do 18:00 · Bydgoszcz
+                </p>
+                <h1>Pracownia Rowerowa Szprycha</h1>
+                <p class="hero-lead">
+                    Precyzyjny serwis rowerowy w Bydgoszczy. Przygotowujemy rowery szosowe, gravelowe, MTB i miejskie — z jasnym cennikiem przed rozpoczęciem prac.
+                </p>
+                <div class="hero-actions">
+                    <a class="btn-primary" href="#cennik">Sprawdź aktualny cennik</a>
+                    <a class="btn-secondary" href="#uslugi">Zobacz pakiety usług</a>
+                </div>
+            </div>
+
+            <div class="hero-panel" aria-label="Atuty pracowni">
+                <p class="hero-panel-title">Dlaczego rowerzyści wybierają nas</p>
+                <div class="hero-stats">
+                    <div class="stat-item">
+                        <span class="stat-value">24–48h</span>
+                        <span class="stat-label">standardowy czas realizacji</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-value">1 200+</span>
+                        <span class="stat-label">serwisów rocznie w Bydgoszczy</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-value">30 dni</span>
+                        <span class="stat-label">gwarancji na regulację</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-value">0 zł</span>
+                        <span class="stat-label">wstępna diagnoza i wycena</span>
+                    </div>
+                </div>
+                <p class="hero-location">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#A5B4FC" stroke-width="2" aria-hidden="true">
+                        <path d="M12 21s-6-5.686-6-10a6 6 0 1 1 12 0c0 4.314-6 10-6 10z"/>
+                        <circle cx="12" cy="11" r="2.5"/>
+                    </svg>
+                    Bydgoszcz, ul. Fordońska 123 — bezpłatny parking pod serwisem
+                </p>
+            </div>
         </section>
 
         <section id="uslugi">
-            <h2>Usługi</h2>
+            <div class="section-head">
+                <p class="section-kicker">Oferta serwisu</p>
+                <h2>Usługi</h2>
+                <p class="section-desc">Wybierz pakiet dopasowany do stanu Twojego roweru albo skorzystaj z pojedynczych napraw z cennika poniżej.</p>
+            </div>
+
             <div class="cards">
                 <article class="card">
+                    <div class="card-top">
+                        <span class="card-icon" aria-hidden="true">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>
+                            </svg>
+                        </span>
+                    </div>
                     <h3>Przegląd podstawowy</h3>
-                    <p>Regulacja hamulców i przerzutek, smarowanie napędu oraz kontrola ciśnienia i luzów.</p>
-                    <p class="card_price">od 120 zł</p>
+                    <p>Idealny przed rozpoczęciem sezonu, gdy rower stał zimą i wymaga dokładnej regulacji.</p>
+                    <ul class="card-features">
+                        <li>Regulacja przerzutek i hamulców</li>
+                        <li>Smarowanie łańcucha i linek</li>
+                        <li>Kontrola luzów oraz ciśnienia w oponach</li>
+                    </ul>
+                    <div class="card-footer">
+                        <p class="card_price">od 120 zł</p>
+                        <a class="card-link" href="#cennik">Szczegóły →</a>
+                    </div>
                 </article>
 
                 <article class="card card--highlight">
-                    <span class="card-badge">Najczęściej wybierane</span>
+                    <div class="card-top">
+                        <span class="card-icon" aria-hidden="true">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="12" cy="12" r="3"/>
+                                <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+                            </svg>
+                        </span>
+                        <span class="card-badge">Najczęściej wybierane</span>
+                    </div>
                     <h3>Przegląd rozszerzony</h3>
-                    <p>Kompleksowy serwis całego roweru z czyszczeniem napędu, centrowaniem kół i przeglądem łożysk.</p>
-                    <p class="card_price">od 200 zł</p>
+                    <p>Kompleksowa konserwacja całego roweru dla osób pokonujących regularnie dłuższe trasy.</p>
+                    <ul class="card-features">
+                        <li>Wszystko z przeglądu podstawowego</li>
+                        <li>Myjka ultradźwiękowa całego napędu</li>
+                        <li>Centrowanie obu kół i serwis łożysk</li>
+                    </ul>
+                    <div class="card-footer">
+                        <p class="card_price">od 200 zł</p>
+                        <a class="card-link" href="#cennik">Szczegóły →</a>
+                    </div>
                 </article>
 
                 <article class="card">
+                    <div class="card-top">
+                        <span class="card-icon" aria-hidden="true">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="12" cy="12" r="9"/>
+                                <circle cx="12" cy="12" r="2"/>
+                                <line x1="12" y1="3" x2="12" y2="10"/>
+                                <line x1="12" y1="14" x2="12" y2="21"/>
+                                <line x1="3" y1="12" x2="10" y2="12"/>
+                                <line x1="14" y1="12" x2="21" y2="12"/>
+                            </svg>
+                        </span>
+                    </div>
                     <h3>Centrowanie koła</h3>
-                    <p>Precyzyjne wyrównanie naciągu szprych oraz kontrola bicia bocznego i promieniowego obręczy.</p>
-                    <p class="card_price">od 60 zł</p>
+                    <p>Usuwanie bicia bocznego i promieniowego na profesjonalnej centrownicy z tensometrem.</p>
+                    <ul class="card-features">
+                        <li>Wyrównanie naciągu szprych</li>
+                        <li>Kontrola obręczy i nypli</li>
+                        <li>Pomiar symetrii koła względem ramy</li>
+                    </ul>
+                    <div class="card-footer">
+                        <p class="card_price">od 60 zł</p>
+                        <a class="card-link" href="#cennik">Szczegóły →</a>
+                    </div>
                 </article>
             </div>
         </section>
 
         <section id="cennik">
-            <h2>Cennik</h2>
+            <div class="section-head">
+                <p class="section-kicker">Przejrzyste stawki</p>
+                <h2>Cennik</h2>
+                <p class="section-desc">Najpopularniejsze usługi serwisowe wykonywane na miejscu w naszej pracowni.</p>
+            </div>
+
             <div class="panel-box">
                 <table class="price-table">
                     <thead>
@@ -98,13 +200,28 @@
         <h2>Kontakt</h2>
         <div class="footer-grid">
             <div>
-                <p><strong>Pracownia Rowerowa Szprycha</strong></p>
-                <p>Bydgoszcz, ul. Fordońska 123</p>
+                <p class="footer-heading">Pracownia Rowerowa Szprycha</p>
+                <p>ul. Fordońska 123, 85-739 Bydgoszcz</p>
                 <p>Telefon: <a href="tel:+48500100200">500 100 200</a></p>
                 <p>E-mail: <a href="mailto:kontakt@szprycha.pl">kontakt@szprycha.pl</a></p>
             </div>
+            <div>
+                <p class="footer-heading">Godziny otwarcia</p>
+                <p>Poniedziałek – Piątek: 9:00 – 18:00</p>
+                <p>Sobota: 9:00 – 14:00</p>
+                <p>Niedziela: nieczynne</p>
+            </div>
+            <div class="footer-links">
+                <p class="footer-heading">Nawigacja</p>
+                <a href="#uslugi">Oferta i pakiety</a>
+                <a href="#cennik">Cennik usług</a>
+                <a href="#kontakt">Dane kontaktowe</a>
+            </div>
         </div>
-        <p class="footer-copy">© 2026 Szprycha</p>
+        <div class="footer-copy">
+            <span>© 2026 Szprycha. Wszelkie prawa zastrzeżone.</span>
+            <span>Bydgoszcz · Serwis rowerowy</span>
+        </div>
     </footer>
 </body>
 </html>
