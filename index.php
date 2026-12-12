@@ -190,7 +190,7 @@ $wysokoscWykresu = max(60, count($uslugi) * 44 + 8);
                     </ul>
                     <div class="card-footer">
                         <p class="card_price">od 120 zł</p>
-                        <a class="card-link" href="#cennik">Szczegóły →</a>
+                        <a class="card-link" href="#kontakt" class="card-link">Umów serwis &rarr;</a>
                     </div>
                 </article>
 
@@ -204,7 +204,7 @@ $wysokoscWykresu = max(60, count($uslugi) * 44 + 8);
                         </span>
                         <span class="card-badge">Najczęściej wybierane</span>
                     </div>
-                    <h3>Przegląd rozszerzony</h3>
+                    <h3>Serwis pełny</h3>
                     <p>Kompleksowa konserwacja całego roweru dla osób pokonujących regularnie dłuższe trasy.</p>
                     <ul class="card-features">
                         <li>Wszystko z przeglądu podstawowego</li>
@@ -212,8 +212,8 @@ $wysokoscWykresu = max(60, count($uslugi) * 44 + 8);
                         <li>Centrowanie obu kół i serwis łożysk</li>
                     </ul>
                     <div class="card-footer">
-                        <p class="card_price">od 200 zł</p>
-                        <a class="card-link" href="#cennik">Szczegóły →</a>
+                        <p class="card_price">od 350 zł</p>
+                        <a class="card-link" href="#kontakt" class="card-link">Umów serwis &rarr;</a>
                     </div>
                 </article>
 
@@ -239,7 +239,7 @@ $wysokoscWykresu = max(60, count($uslugi) * 44 + 8);
                     </ul>
                     <div class="card-footer">
                         <p class="card_price">od 60 zł</p>
-                        <a class="card-link" href="#cennik">Szczegóły →</a>
+                        <a class="card-link" href="#kontakt" class="card-link">Umów serwis &rarr;</a>
                     </div>
                 </article>
             </div>
