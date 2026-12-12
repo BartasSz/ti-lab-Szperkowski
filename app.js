@@ -55,6 +55,7 @@ function rysujWykres(uslugi) {
     pasek.setAttribute('y', y);
     pasek.setAttribute('width', dlugosc);
     pasek.setAttribute('height', 28);
+    pasek.setAttribute('rx', '6')
     pasek.setAttribute('fill', '#4426FF');
 
     const wartosc = document.createElementNS(SVG_NS, 'text');

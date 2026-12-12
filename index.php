@@ -51,31 +51,39 @@ foreach ($uslugi as $u) {
             <a href="#uslugi">Usługi</a>
             <a href="#cennik">Cennik</a>
             <a href="#kontakt">Kontakt</a>
+            <a href="react.html">Wersja React</a>
         </nav>
     </header>
 
     <main>
-        <h1>Pracownia Rowerowa Szprycha</h1>
-        <p class="powitanie">Cześć, <?= htmlspecialchars($imie) ?>!</p>
+        <section class="hero" aria-label="Wprowadzenie">
+            <p class="powitanie">Cześć, <?= htmlspecialchars($imie) ?>!</p>
+            <h1>Pracownia Rowerowa Szprycha</h1>
+            <p class="hero-lead">
+                Kompleksowy serwis rowerowy w Bydgoszczy. Szybkie przeglądy, precyzyjne centrowanie kół i przejrzysty cennik bez ukrytych kosztów.
+            </p>
+            <a class="btn-primary" href="#cennik">Sprawdź aktualny cennik</a>
+        </section>
 
         <section id="uslugi">
             <h2>Usługi</h2>
             <div class="cards">
                 <article class="card">
                     <h3>Przegląd podstawowy</h3>
-                    <p>Regulacja hamulców i przerzutek.</p>
+                    <p>Regulacja hamulców i przerzutek, smarowanie napędu oraz kontrola ciśnienia i luzów.</p>
                     <p class="card_price">od 120 zł</p>
                 </article>
 
                 <article class="card card--highlight">
+                    <span class="card-badge">Najczęściej wybierane</span>
                     <h3>Przegląd rozszerzony</h3>
-                    <p>Najczęściej wybierane! Kompleksowy serwis.</p>
+                    <p>Kompleksowy serwis całego roweru z czyszczeniem napędu, centrowaniem kół i przeglądem łożysk.</p>
                     <p class="card_price">od 200 zł</p>
                 </article>
 
                 <article class="card">
                     <h3>Centrowanie koła</h3>
-                    <p>Wyrównanie naciągu szprych.</p>
+                    <p>Precyzyjne wyrównanie naciągu szprych oraz kontrola bicia bocznego i promieniowego obręczy.</p>
                     <p class="card_price">od 60 zł</p>
                 </article>
             </div>
@@ -83,57 +91,71 @@ foreach ($uslugi as $u) {
 
         <section id="cennik">
             <h2>Cennik</h2>
-            <form class="filter-bar" method="get" action="index.php#cennik">
-                <label for="max">Cena maksymalna (zł):</label>
-                <input id="max" name="max" type="number" min="1" placeholder="np. 150"
-                       value="<?= htmlspecialchars($maxRaw) ?>">
-                <button type="submit">Filtruj</button>
-                <?php if ($maxRaw !== ''): ?>
-                    <a href="index.php#cennik">Wyczyść</a>
-                <?php endif; ?>
-            </form>
-            <p id="status" role="status"></p>
-            <table class="price-table">
-                <thead>
-                    <tr>
-                        <th>Usługa</th>
-                        <th class="num">Cena</th>
-                    </tr>
-                </thead>
-                <tbody id="cennik-cialo">
-                    <?php foreach ($uslugi as $usluga): ?>
-                        <tr>
-                            <td><?= htmlspecialchars($usluga['nazwa']) ?></td>
-                            <td class="num"><?= (int) $usluga['cena'] ?> zł</td>
-                        </tr>
-                    <?php endforeach; ?>
-                </tbody>
-            </table>
+            <div class="panel-box">
+                <form class="filter-bar" method="get" action="index.php#cennik">
+                    <label for="max">Cena maksymalna (zł):</label>
+                    <input id="max" name="max" type="number" min="1" placeholder="np. 150"
+                           value="<?= htmlspecialchars($maxRaw) ?>">
+                    <button type="submit">Filtruj</button>
+                    <?php if ($maxRaw !== ''): ?>
+                        <a href="index.php#cennik">Wyczyść</a>
+                    <?php endif; ?>
+                </form>
 
-            <h3>Popularność usług</h3>
-            <svg id="wykres" width="520" height="<?= max(40, count($uslugi) * 40) ?>" role="img" aria-label="Wykres popularności usług">
-                <?php foreach ($uslugi as $i => $usluga): ?>
-                    <?php
-                        $y = $i * 40;
-                        $pop = (int) $usluga['popularnosc'];
-                        $dlugosc = ($pop / $najwiekszaPop) * 260;
-                    ?>
-                    <text x="0" y="<?= $y + 19 ?>" font-size="14" fill="#111"><?= htmlspecialchars($usluga['nazwa']) ?></text>
-                    <rect x="180" y="<?= $y ?>" width="<?= $dlugosc ?>" height="28" fill="#4426FF"/>
-                    <text x="<?= 180 + $dlugosc + 8 ?>" y="<?= $y + 19 ?>" font-size="14" fill="#111"><?= $pop ?></text>
-                <?php endforeach; ?>
-            </svg>
+                <p id="status" role="status"></p>
+
+                <table class="price-table">
+                    <thead>
+                        <tr>
+                            <th>Usługa</th>
+                            <th class="num">Cena</th>
+                        </tr>
+                    </thead>
+                    <tbody id="cennik-cialo">
+                        <?php foreach ($uslugi as $usluga): ?>
+                            <tr>
+                                <td><?= htmlspecialchars($usluga['nazwa']) ?></td>
+                                <td class="num"><?= (int) $usluga['cena'] ?> zł</td>
+                            </tr>
+                        <?php endforeach; ?>
+                    </tbody>
+                </table>
+
+                <h3 class="chart-title">Popularność usług</h3>
+                <div class="chart-wrap">
+                    <svg id="wykres" width="520" height="<?= max(40, count($uslugi) * 40) ?>" role="img" aria-label="Wykres popularności usług">
+                        <?php foreach ($uslugi as $i => $usluga): ?>
+                            <?php
+                                $y = $i * 40;
+                                $pop = (int) $usluga['popularnosc'];
+                                $dlugosc = ($pop / $najwiekszaPop) * 260;
+                            ?>
+                            <text x="0" y="<?= $y + 19 ?>" font-size="14" fill="#1E293B"><?= htmlspecialchars($usluga['nazwa']) ?></text>
+                            <rect x="180" y="<?= $y ?>" width="<?= $dlugosc ?>" height="28" rx="6" fill="#4426FF"/>
+                            <text x="<?= 180 + $dlugosc + 8 ?>" y="<?= $y + 19 ?>" font-size="14" font-weight="600" fill="#1E293B"><?= $pop ?></text>
+                        <?php endforeach; ?>
+                    </svg>
+                </div>
+            </div>
         </section>
     </main>
 
     <footer id="kontakt">
         <h2>Kontakt</h2>
-        <p>Pracownia Rowerowa Szprycha</p>
-        <p>Bydgoszcz, ul. Fordońska 123</p>
-        <p>Telefon: <a href="tel:+48500100200">500 100 200</a></p>
-        <p>E-mail: <a href="mailto:kontakt@szprycha.pl">kontakt@szprycha.pl</a></p>
-        <p>© <?= $rok ?> <?= htmlspecialchars($firma) ?></p>
-        <p><a href="react.html">Zobacz cennik w wersji React</a></p>
+        <div class="footer-grid">
+            <div>
+                <p><strong>Pracownia Rowerowa Szprycha</strong></p>
+                <p>Bydgoszcz, ul. Fordońska 123</p>
+                <p>Telefon: <a href="tel:+48500100200">500 100 200</a></p>
+                <p>E-mail: <a href="mailto:kontakt@szprycha.pl">kontakt@szprycha.pl</a></p>
+            </div>
+            <div class="footer-links">
+                <p><strong>Skróty projektu</strong></p>
+                <a href="react.html">Cennik w wersji React (API)</a>
+                <a href="admin.php">Panel administratora CMS</a>
+            </div>
+        </div>
+        <p class="footer-copy">© <?= $rok ?> <?= htmlspecialchars($firma) ?></p>
     </footer>
 </body>
 </html>
