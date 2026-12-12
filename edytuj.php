@@ -18,12 +18,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     $nazwa = trim($_POST['nazwa'] ?? '');
     $cena = (int) ($_POST['cena'] ?? 0);
-
+$popularnosc = max(0, (int) ($_POST['popularnosc'] ?? 0));
     if ($nazwa !== '' && mb_strlen($nazwa) <= 100 && $cena > 0) {
-        $z = $pdo->prepare('UPDATE uslugi SET nazwa = :nazwa, cena = :cena WHERE id = :id');
+        $z = $pdo->prepare('UPDATE uslugi SET nazwa = :nazwa, cena = :cena, popularnosc = :popularnosc WHERE id = :id');
         $z->execute([
             'nazwa' => $nazwa,
             'cena' => $cena,
+            'popularnosc' => $popularnosc,
             'id' => $id
         ]);
         header('Location: admin.php?ok=edytowano');
@@ -33,7 +34,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $blad = 'Podaj poprawną nazwę (do 100 znaków) oraz cenę większą od 0.';
 }
 
-$z = $pdo->prepare('SELECT id, nazwa, cena FROM uslugi WHERE id = :id');
+$z = $pdo->prepare('SELECT id, nazwa, cena, popularnosc FROM uslugi WHERE id = :id');
 $z->execute(['id' => $id]);
 $usluga = $z->fetch();
 
@@ -86,7 +87,11 @@ if (!$usluga) {
                 <input id="cena" name="cena" type="number" min="1" class="form-control" required
                        value="<?= (int) $usluga['cena'] ?>">
             </div>
-
+<div class="mb-3">
+    <label for="popularnosc" class="form-label">Popularność (liczba realizacji)</label>
+    <input id="popularnosc" name="popularnosc" type="number" min="0" class="form-control"
+           value="<?= (int) $usluga['popularnosc'] ?>" required>
+</div>
             <div class="d-flex gap-2">
                 <button class="btn btn-primary">Zapisz zmiany</button>
                 <a href="admin.php" class="btn btn-outline-secondary">Anuluj</a>
