@@ -1,71 +1,130 @@
+body {
+    font-family: system-ui, -apple-system, sans-serif;
+    line-height: 1.5;
+    color: #111;
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 0 16px;
+}
+
 .site-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
+    padding: 16px 0;
+    border-bottom: 1px solid #eee;
 }
 
-.menu { 
-    display: flex; 
-    gap: 16px; 
-    
+.logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: #111;
+    text-decoration: none;
+    margin: 0;
 }
 
-.menu a { 
-    text-decoration: none; 
+.menu {
+    display: flex;
+    gap: 16px;
 }
 
-.menu a:hover { 
-    color: #4426FF; 
+.menu a {
+    color: #111;
+    text-decoration: none;
+    font-weight: 500;
 }
 
-.cards { 
-    display: flex; 
-    flex-wrap: wrap; 
-    gap: 24px; 
+.menu a:hover,
+.menu a:focus-visible {
+    color: #4426FF;
+    text-decoration: underline;
 }
 
-.card { 
-    flex: 1 1 260px; 
-    border: 1px solid #ddd; 
-    border-radius: 8px; 
-    padding: 16px; 
+.cards {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 24px;
 }
 
-.card--highlight { 
-    border-color: #4426FF; 
-    background: #EEF; 
+.card {
+    flex: 1 1 260px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    padding: 16px;
+    background: #fff;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
-.num { 
-    text-align: right; 
+/* Bonus Lab 1: karta po najechaniu unosi się o 6 px i dostaje cień */
+.card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.12);
+}
+
+.card--highlight {
+    border-color: #4426FF;
+    background: #EEF;
+}
+
+.card_price {
+    font-weight: 700;
+}
+
+.filter-bar {
+    margin-bottom: 12px;
+}
+
+.price-table {
+    width: 100%;
+    max-width: 520px;
+    border-collapse: collapse;
+    margin-bottom: 24px;
+}
+
+.price-table th,
+.price-table td {
+    padding: 8px 12px;
+    border-bottom: 1px solid #e5e5e5;
+    text-align: left;
+}
+
+.num,
+.price-table .num {
+    text-align: right;
 }
 
 .menu-toggle {
     display: none;
+    padding: 6px 12px;
+    border: 1px solid #111;
+    border-radius: 4px;
+    background: #fff;
+    color: #111;
+    cursor: pointer;
 }
 
-/* Wąskie ekrany (telefony) */
+/* Bonus Lab 1 + Lab 2: poniżej 600 px nagłówek i menu w kolumnie */
 @media (max-width: 600px) {
-    .site-header { 
+    .site-header {
         flex-direction: column;
-        align-items: flex-start; /* Żeby logo nie było na środku */
+        align-items: flex-start;
     }
-    
-    /* Na telefonie pokazujemy przycisk */
+
     .menu-toggle {
         display: block;
         margin-top: 10px;
     }
 
-    /* Na telefonie domyślnie ukrywamy całe menu */
     .menu {
-        display: none; 
+        display: none;
         flex-direction: column;
         width: 100%;
         margin-top: 10px;
     }
-    
-    /* Na telefonie pokazujemy menu, gdy dostanie klasę "menu--open" od JavaScriptu */
+
     .menu.menu--open {
         display: flex;
     }

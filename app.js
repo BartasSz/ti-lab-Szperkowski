@@ -88,12 +88,17 @@ async function wczytajUslugi(max = '') {
 }
 
 // Debounce: czeka 300 ms od ostatniego naciśnięcia klawisza przed wysłaniem zapytania
-let opoznienie;
-poleMax.addEventListener('input', function () {
-  clearTimeout(opoznienie);
-  opoznienie = setTimeout(function () {
-    wczytajUslugi(poleMax.value.trim());
-  }, 300);
-});
+// Uruchamiaj logikę API tylko na stronach, które mają dynamiczny cennik (index.php)
+if (tabelaCialo && statusInfo && poleMax && wykres) {
+  let opoznienie;
+  poleMax.addEventListener('input', function () {
+    clearTimeout(opoznienie);
+    opoznienie = setTimeout(function () {
+      wczytajUslugi(poleMax.value.trim());
+    }, 300);
+  });
+
+  wczytajUslugi();
+}
 
 wczytajUslugi();
