@@ -1,10 +1,21 @@
 <?php
 $firma = 'Szprycha';
 $rok = date('Y');
-$imie = $_GET['imie'] ?? 'Rowerzysto';
+$imie = trim($_GET['imie'] ?? '');
+if ($imie === '') {
+    $imie = 'Gościu';
+}
 
 require 'baza.php';
-$uslugi = $pdo->query('SELECT nazwa, cena FROM uslugi ORDER BY cena')->fetchAll();
+$uslugi = $pdo->query('SELECT nazwa, cena, popularnosc FROM uslugi ORDER BY cena')->fetchAll();
+
+// Maksymalna popularność do skalowania słupków SVG w PHP (min. 1, żeby uniknąć dzielenia przez 0)
+$najwiekszaPop = 1;
+foreach ($uslugi as $u) {
+    if ((int) $u['popularnosc'] > $najwiekszaPop) {
+        $najwiekszaPop = (int) $u['popularnosc'];
+    }
+}
 ?>
 <!DOCTYPE html>
 <html lang="pl">
@@ -38,6 +49,7 @@ $uslugi = $pdo->query('SELECT nazwa, cena FROM uslugi ORDER BY cena')->fetchAll(
 
     <main>
         <h1>Pracownia Rowerowa Szprycha</h1>
+        <p class="powitanie">Cześć, <?= htmlspecialchars($imie) ?>!</p>
 
         <section id="uslugi">
             <h2>Usługi</h2>
@@ -85,8 +97,20 @@ $uslugi = $pdo->query('SELECT nazwa, cena FROM uslugi ORDER BY cena')->fetchAll(
                     <?php endforeach; ?>
                 </tbody>
             </table>
+
             <h3>Popularność usług</h3>
-            <svg id="wykres" width="520" height="170" role="img" aria-label="Wykres popularności usług"></svg>
+            <svg id="wykres" width="520" height="<?= max(40, count($uslugi) * 40) ?>" role="img" aria-label="Wykres popularności usług">
+                <?php foreach ($uslugi as $i => $usluga): ?>
+                    <?php
+                        $y = $i * 40;
+                        $pop = (int) $usluga['popularnosc'];
+                        $dlugosc = ($pop / $najwiekszaPop) * 260;
+                    ?>
+                    <text x="0" y="<?= $y + 19 ?>" font-size="14" fill="#111"><?= htmlspecialchars($usluga['nazwa']) ?></text>
+                    <rect x="180" y="<?= $y ?>" width="<?= $dlugosc ?>" height="28" fill="#4426FF"/>
+                    <text x="<?= 180 + $dlugosc + 8 ?>" y="<?= $y + 19 ?>" font-size="14" fill="#111"><?= $pop ?></text>
+                <?php endforeach; ?>
+            </svg>
         </section>
     </main>
 
