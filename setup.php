@@ -28,7 +28,7 @@ $pdo->exec("INSERT INTO uslugi (nazwa, cena, popularnosc) VALUES
 ");
 
  
-$z = $pdo->prepare('INSERT INTO uzytkownicy (login, haslo_hash) VALUES (:login, :hash)');
+$z = $pdo->prepare('INSERT OR IGNORE INTO uzytkownicy (login, haslo_hash) VALUES (:login, :hash)');
 $z->execute([
     'login' => 'admin',
     'hash' => password_hash('TwojeHaslo', PASSWORD_DEFAULT) 

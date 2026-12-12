@@ -98,7 +98,16 @@ if (tabelaCialo && statusInfo && poleMax && wykres) {
     }, 300);
   });
 
-  wczytajUslugi();
+  const formularzFiltra = poleMax.closest('form');
+  if (formularzFiltra) {
+    formularzFiltra.addEventListener('submit', function (event) {
+      event.preventDefault();
+      clearTimeout(opoznienie);
+      wczytajUslugi(poleMax.value.trim());
+    });
+  }
+
+  wczytajUslugi(poleMax.value.trim());
 }
 
 wczytajUslugi();

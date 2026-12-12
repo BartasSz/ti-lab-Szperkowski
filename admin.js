@@ -20,9 +20,21 @@ function dopiszWiersz(usluga) {
   tdCena.textContent = usluga.cena + ' zł';
 
   const tdAkcja = document.createElement('td');
+  tdAkcja.className = 'd-flex gap-1';
+
+  const linkEdytuj = document.createElement('a');
+  linkEdytuj.href = 'edytuj.php?id=' + encodeURIComponent(usluga.id);
+  linkEdytuj.className = 'btn btn-sm btn-outline-secondary';
+  linkEdytuj.textContent = 'Edytuj';
+
   const formUsun = document.createElement('form');
   formUsun.method = 'post';
   formUsun.className = 'd-inline';
+
+  const inputCsrf = document.createElement('input');
+  inputCsrf.type = 'hidden';
+  inputCsrf.name = 'csrf';
+  inputCsrf.value = listaUslug.dataset.csrf || '';
 
   const inputAkcja = document.createElement('input');
   inputAkcja.type = 'hidden';
@@ -38,8 +50,8 @@ function dopiszWiersz(usluga) {
   btnUsun.className = 'btn btn-sm btn-outline-danger';
   btnUsun.textContent = 'Usuń';
 
-  formUsun.append(inputAkcja, inputId, btnUsun);
-  tdAkcja.append(formUsun);
+  formUsun.append(inputCsrf, inputAkcja, inputId, btnUsun);
+  tdAkcja.append(linkEdytuj, formUsun);
 
   tr.append(tdNazwa, tdCena, tdAkcja);
   listaUslug.append(tr);

@@ -3,13 +3,18 @@ require 'auth.php';
 require 'baza.php';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    if (!hash_equals($_SESSION['csrf'], $_POST['csrf'] ?? '')) {
+        http_response_code(403);
+        exit('Nieprawidłowy token CSRF.');
+    }
+
     $akcja = $_POST['akcja'] ?? '';
 
     if ($akcja === 'dodaj') {
         $nazwa = trim($_POST['nazwa'] ?? '');
         $cena = (int) ($_POST['cena'] ?? 0);
 
-        if ($nazwa !== '' && $cena > 0) {
+        if ($nazwa !== '' && mb_strlen($nazwa) <= 100 && $cena > 0) {
             $z = $pdo->prepare('INSERT INTO uslugi (nazwa, cena) VALUES (:nazwa, :cena)');
             $z->execute(['nazwa' => $nazwa, 'cena' => $cena]);
             header('Location: admin.php?ok=dodano');
@@ -58,6 +63,8 @@ $uslugi = $pdo->query('SELECT id, nazwa, cena FROM uslugi ORDER BY nazwa')->fetc
 
         <?php if (isset($_GET['ok']) && $_GET['ok'] === 'dodano'): ?>
             <div class="alert alert-success">Usługa została dodana.</div>
+        <?php elseif (isset($_GET['ok']) && $_GET['ok'] === 'edytowano'): ?>
+            <div class="alert alert-info">Usługa została zaktualizowana.</div>
         <?php elseif (isset($_GET['ok']) && $_GET['ok'] === 'usunieto'): ?>
             <div class="alert alert-warning">Usługa została usunięta.</div>
         <?php endif; ?>
@@ -73,13 +80,15 @@ $uslugi = $pdo->query('SELECT id, nazwa, cena FROM uslugi ORDER BY nazwa')->fetc
                             <th>Akcja</th>
                         </tr>
                     </thead>
-                    <tbody id="lista-uslug">
+                    <tbody id="lista-uslug" data-csrf="<?= htmlspecialchars($_SESSION['csrf']) ?>">
                         <?php foreach ($uslugi as $usluga): ?>
                             <tr>
                                 <td><?= htmlspecialchars($usluga['nazwa']) ?></td>
                                 <td><?= (int) $usluga['cena'] ?> zł</td>
-                                <td>
+                                <td class="d-flex gap-1">
+                                    <a href="edytuj.php?id=<?= (int) $usluga['id'] ?>" class="btn btn-sm btn-outline-secondary">Edytuj</a>
                                     <form method="post" class="d-inline">
+                                        <input type="hidden" name="csrf" value="<?= htmlspecialchars($_SESSION['csrf']) ?>">
                                         <input type="hidden" name="akcja" value="usun">
                                         <input type="hidden" name="id" value="<?= (int) $usluga['id'] ?>">
                                         <button class="btn btn-sm btn-outline-danger">Usuń</button>
@@ -94,6 +103,7 @@ $uslugi = $pdo->query('SELECT id, nazwa, cena FROM uslugi ORDER BY nazwa')->fetc
             <div class="col-lg-4">
                 <h3>Dodaj usługę</h3>
                 <form id="formularz-dodaj" method="post">
+                    <input type="hidden" name="csrf" value="<?= htmlspecialchars($_SESSION['csrf']) ?>">
                     <input type="hidden" name="akcja" value="dodaj">
                     <div class="mb-3">
                         <label for="nazwa" class="form-label">Nazwa</label>

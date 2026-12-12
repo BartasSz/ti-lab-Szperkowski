@@ -7,9 +7,16 @@ if ($imie === '') {
 }
 
 require 'baza.php';
-$uslugi = $pdo->query('SELECT nazwa, cena, popularnosc FROM uslugi ORDER BY cena')->fetchAll();
 
-// Maksymalna popularność do skalowania słupków SVG w PHP (min. 1, żeby uniknąć dzielenia przez 0)
+$maxRaw = trim($_GET['max'] ?? '');
+if ($maxRaw !== '' && is_numeric($maxRaw)) {
+    $z = $pdo->prepare('SELECT nazwa, cena, popularnosc FROM uslugi WHERE cena <= :max ORDER BY cena');
+    $z->execute(['max' => (int) $maxRaw]);
+    $uslugi = $z->fetchAll();
+} else {
+    $uslugi = $pdo->query('SELECT nazwa, cena, popularnosc FROM uslugi ORDER BY cena')->fetchAll();
+}
+
 $najwiekszaPop = 1;
 foreach ($uslugi as $u) {
     if ((int) $u['popularnosc'] > $najwiekszaPop) {
@@ -76,10 +83,15 @@ foreach ($uslugi as $u) {
 
         <section id="cennik">
             <h2>Cennik</h2>
-            <div class="filter-bar">
+            <form class="filter-bar" method="get" action="index.php#cennik">
                 <label for="max">Cena maksymalna (zł):</label>
-                <input id="max" type="number" min="1" placeholder="np. 150">
-            </div>
+                <input id="max" name="max" type="number" min="1" placeholder="np. 150"
+                       value="<?= htmlspecialchars($maxRaw) ?>">
+                <button type="submit">Filtruj</button>
+                <?php if ($maxRaw !== ''): ?>
+                    <a href="index.php#cennik">Wyczyść</a>
+                <?php endif; ?>
+            </form>
             <p id="status" role="status"></p>
             <table class="price-table">
                 <thead>
