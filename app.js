@@ -67,14 +67,22 @@ function rysujWykres(uslugi) {
     wykres.append(etykieta, pasek, wartosc);
   });
 }
+let aktywnyKontroler = null;
 
 async function wczytajUslugi(max = '') {
+  if (aktywnyKontroler) {
+    aktywnyKontroler.abort();
+  }
+  aktywnyKontroler = new AbortController();
+
   try {
+    statusInfo.textContent = 'Ładowanie cennika...';
+
     const adres = max === ''
       ? 'api.php'
       : 'api.php?max=' + encodeURIComponent(max);
 
-    const odpowiedz = await fetch(adres);
+    const odpowiedz = await fetch(adres, { signal: aktywnyKontroler.signal });
     if (!odpowiedz.ok) {
       throw new Error('HTTP ' + odpowiedz.status);
     }
@@ -83,6 +91,9 @@ async function wczytajUslugi(max = '') {
     rysujWykres(uslugi);
     statusInfo.textContent = '';
   } catch (blad) {
+    if (blad.name === 'AbortError') {
+      return;
+    }
     statusInfo.textContent = 'Nie udało się wczytać cennika.';
   }
 }

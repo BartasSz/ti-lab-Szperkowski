@@ -1,6 +1,9 @@
 const formularz = document.getElementById('formularz-dodaj');
 const listaUslug = document.getElementById('lista-uslug');
 const komunikat = document.getElementById('komunikat');
+const spinnerPanel = document.getElementById('spinner-panel');
+const spinnerDodaj = document.getElementById('spinner-dodaj');
+const btnDodaj = document.getElementById('btn-dodaj');
 
 function pokazKomunikat(tekst, typ = 'success') {
   komunikat.innerHTML = '';
@@ -57,6 +60,7 @@ function dopiszWiersz(usluga) {
   listaUslug.append(tr);
 }
 
+// Dodawanie usługi przez API (POST -> 201) ze spinnerem
 formularz.addEventListener('submit', async function (event) {
   event.preventDefault();
 
@@ -64,6 +68,9 @@ formularz.addEventListener('submit', async function (event) {
   const poleCena = document.getElementById('cena');
   const nazwa = poleNazwa.value.trim();
   const cena = Number(poleCena.value);
+
+  btnDodaj.disabled = true;
+  spinnerDodaj.classList.remove('d-none');
 
   try {
     const odpowiedz = await fetch('api.php', {
@@ -83,5 +90,47 @@ formularz.addEventListener('submit', async function (event) {
     }
   } catch (blad) {
     pokazKomunikat('Błąd połączenia z serwerem.', 'danger');
+  } finally {
+    btnDodaj.disabled = false;
+    spinnerDodaj.classList.add('d-none');
+  }
+});
+
+// Usuwanie usługi przez API (DELETE -> 204) z delegacją zdarzeń i spinnerem
+listaUslug.addEventListener('submit', async function (event) {
+  const formUsun = event.target.closest('form');
+  if (!formUsun) return;
+
+  const poleAkcja = formUsun.querySelector('input[name="akcja"]');
+  const poleId = formUsun.querySelector('input[name="id"]');
+  if (!poleAkcja || poleAkcja.value !== 'usun' || !poleId) return;
+
+  event.preventDefault();
+
+  const id = poleId.value;
+  const wiersz = formUsun.closest('tr');
+  const przycisk = formUsun.querySelector('button');
+
+  if (przycisk) przycisk.disabled = true;
+  spinnerPanel.classList.remove('d-none');
+
+  try {
+    const odpowiedz = await fetch('api.php?id=' + encodeURIComponent(id), {
+      method: 'DELETE'
+    });
+
+    if (odpowiedz.status === 204) {
+      if (wiersz) wiersz.remove();
+      pokazKomunikat('Usługa została usunięta.', 'warning');
+    } else {
+      const wynik = await odpowiedz.json();
+      pokazKomunikat(wynik.blad || 'Nie udało się usunąć usługi.', 'danger');
+      if (przycisk) przycisk.disabled = false;
+    }
+  } catch (blad) {
+    pokazKomunikat('Błąd połączenia z serwerem.', 'danger');
+    if (przycisk) przycisk.disabled = false;
+  } finally {
+    spinnerPanel.classList.add('d-none');
   }
 });

@@ -26,17 +26,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     session_start();
 
-    // 1. Weryfikacja sesji zalogowanego administratora
     if (empty($_SESSION['uzytkownik'])) {
         odpowiedz(401, ['blad' => 'Brak autoryzacji. Zaloguj się.']);
     }
 
-    // 2. Weryfikacja typu zawartości (ochrona m.in. przed klasycznym CSRF z formularza HTML)
     if (!str_starts_with($_SERVER['CONTENT_TYPE'] ?? '', 'application/json')) {
         odpowiedz(415, ['blad' => 'Wymagany nagłówek Content-Type: application/json.']);
     }
 
-    // 3. Odczyt i walidacja danych JSON
     $dane = json_decode(file_get_contents('php://input'), true);
     if (!is_array($dane)) {
         odpowiedz(400, ['blad' => 'Nieprawidłowy format JSON.']);
@@ -49,7 +46,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         odpowiedz(400, ['blad' => 'Podaj nazwę usługi oraz cenę większą od 0.']);
     }
 
-    // 4. Zapis do bazy i zwrot kodu 201 Created wraz z utworzonym rekordem
     $z = $pdo->prepare('INSERT INTO uslugi (nazwa, cena) VALUES (:nazwa, :cena)');
     $z->execute(['nazwa' => $nazwa, 'cena' => $cena]);
     $id = (int) $pdo->lastInsertId();
@@ -62,5 +58,28 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     ]);
 }
 
-header('Allow: GET, POST');
+if ($_SERVER['REQUEST_METHOD'] === 'DELETE') {
+    session_start();
+
+    if (empty($_SESSION['uzytkownik'])) {
+        odpowiedz(401, ['blad' => 'Brak autoryzacji. Zaloguj się.']);
+    }
+
+    $id = (int) ($_GET['id'] ?? 0);
+    if ($id <= 0) {
+        odpowiedz(400, ['blad' => 'Nieprawidłowe ID usługi.']);
+    }
+
+    $z = $pdo->prepare('DELETE FROM uslugi WHERE id = :id');
+    $z->execute(['id' => $id]);
+
+    if ($z->rowCount() === 0) {
+        odpowiedz(404, ['blad' => 'Nie znaleziono usługi o podanym ID.']);
+    }
+
+    http_response_code(204);
+    exit;
+}
+
+header('Allow: GET, POST, DELETE');
 odpowiedz(405, ['blad' => 'Metoda niedozwolona.']);

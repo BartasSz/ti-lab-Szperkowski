@@ -133,6 +133,7 @@ foreach ($uslugi as $u) {
         <p>Telefon: <a href="tel:+48500100200">500 100 200</a></p>
         <p>E-mail: <a href="mailto:kontakt@szprycha.pl">kontakt@szprycha.pl</a></p>
         <p>© <?= $rok ?> <?= htmlspecialchars($firma) ?></p>
+        <p><a href="react.html">Zobacz cennik w wersji React</a></p>
     </footer>
 </body>
 </html>

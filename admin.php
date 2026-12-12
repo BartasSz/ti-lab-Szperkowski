@@ -71,7 +71,12 @@ $uslugi = $pdo->query('SELECT id, nazwa, cena FROM uslugi ORDER BY nazwa')->fetc
 
         <div class="row">
             <div class="col-lg-8 mb-4">
-                <h3>Lista usług</h3>
+                <h3>
+                    Lista usług
+                    <span id="spinner-panel" class="spinner-border spinner-border-sm text-primary ms-2 d-none" role="status">
+                        <span class="visually-hidden">Ładowanie...</span>
+                    </span>
+                </h3>
                 <table class="table table-striped">
                     <thead>
                         <tr>
@@ -113,7 +118,10 @@ $uslugi = $pdo->query('SELECT id, nazwa, cena FROM uslugi ORDER BY nazwa')->fetc
                         <label for="cena" class="form-label">Cena (zł)</label>
                         <input id="cena" name="cena" type="number" min="1" class="form-control" required>
                     </div>
-                    <button class="btn btn-primary w-100">Dodaj</button>
+                    <button id="btn-dodaj" class="btn btn-primary w-100">
+                        <span id="spinner-dodaj" class="spinner-border spinner-border-sm me-2 d-none" aria-hidden="true"></span>
+                        <span>Dodaj</span>
+                    </button>
                 </form>
             </div>
         </div>
