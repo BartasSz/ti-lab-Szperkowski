@@ -1,4 +1,4 @@
-// Obsługa menu mobilnego
+// 1. Obsługa menu mobilnego
 const przycisk = document.querySelector('.menu-toggle');
 const menu = document.querySelector('.menu');
 
@@ -7,17 +7,130 @@ if (przycisk && menu) {
     const otwarte = menu.classList.toggle('menu--open');
     przycisk.setAttribute('aria-expanded', otwarte);
   });
+
+  // Zamykanie menu mobilnego po kliknięciu linku
+  menu.querySelectorAll('a').forEach(function (link) {
+    link.addEventListener('click', function () {
+      if (menu.classList.contains('menu--open')) {
+        menu.classList.remove('menu--open');
+        przycisk.setAttribute('aria-expanded', 'false');
+      }
+    });
+  });
+}
+// Synchronizacja statusu otwarcia z zegarem i kalendarzem systemowym
+function aktualizujStatusOtwarcia() {
+  const kropka = document.getElementById('status-dot');
+  const tekstStatusu = document.getElementById('status-godzin');
+  if (!kropka || !tekstStatusu) return;
+
+  const teraz = new Date();
+  const dzien = teraz.getDay(); // 0 = niedziela, 1 = poniedziałek, ..., 6 = sobota
+  const minuty = teraz.getHours() * 60 + teraz.getMinutes();
+
+  let otwarte = false;
+  let komunikat = 'Zamknięte · otwieramy w poniedziałek o 9:00';
+
+  if (dzien >= 1 && dzien <= 5) {
+    if (minuty >= 9 * 60 && minuty < 18 * 60) {
+      otwarte = true;
+      komunikat = 'Otwarte teraz (do 18:00)';
+    } else if (minuty < 9 * 60) {
+      komunikat = 'Zamknięte · otwieramy dzisiaj o 9:00';
+    } else if (dzien === 5) {
+      komunikat = 'Zamknięte · otwieramy w sobotę o 9:00';
+    } else {
+      komunikat = 'Zamknięte · otwieramy jutro o 9:00';
+    }
+  } else if (dzien === 6) {
+    if (minuty >= 9 * 60 && minuty < 14 * 60) {
+      otwarte = true;
+      komunikat = 'Otwarte teraz (do 14:00)';
+    } else if (minuty < 9 * 60) {
+      komunikat = 'Zamknięte · otwieramy dzisiaj o 9:00';
+    } else {
+      komunikat = 'Zamknięte · otwieramy w poniedziałek o 9:00';
+    }
+  }
+
+  kropka.classList.toggle('status-dot--closed', !otwarte);
+  tekstStatusu.textContent = komunikat;
 }
 
-// Elementy cennika, filtra i wykresu
+aktualizujStatusOtwarcia();
+setInterval(aktualizujStatusOtwarcia, 30000);
+// 2. Tryb ciemny / jasny z zapamiętaniem w localStorage
+const themeToggle = document.getElementById('theme-toggle');
+
+function ustawMotyw(ciemny) {
+  document.body.classList.toggle('dark', ciemny);
+  if (themeToggle) {
+    themeToggle.setAttribute('aria-pressed', String(ciemny));
+    themeToggle.setAttribute(
+      'aria-label',
+      ciemny ? 'Przełącz na tryb jasny' : 'Przełącz na tryb ciemny'
+    );
+  }
+}
+
+const zapisanyMotyw = localStorage.getItem('szprycha-theme');
+if (zapisanyMotyw === 'dark') {
+  ustawMotyw(true);
+}
+
+if (themeToggle) {
+  themeToggle.addEventListener('click', function () {
+    const nowyStan = !document.body.classList.contains('dark');
+    ustawMotyw(nowyStan);
+    localStorage.setItem('szprycha-theme', nowyStan ? 'dark' : 'light');
+  });
+}
+
+// 3. Pasek postępu przewijania i przycisk powrotu na górę
+const scrollProgress = document.getElementById('scroll-progress');
+const backToTop = document.getElementById('back-to-top');
+
+window.addEventListener('scroll', function () {
+  const maksPrzewiniecie =
+    document.documentElement.scrollHeight - window.innerHeight;
+
+  if (scrollProgress && maksPrzewiniecie > 0) {
+    const procent = Math.min(100, (window.scrollY / maksPrzewiniecie) * 100);
+    scrollProgress.style.width = procent + '%';
+  }
+
+  if (backToTop) {
+    backToTop.classList.toggle('visible', window.scrollY > 360);
+  }
+}, { passive: true });
+
+if (backToTop) {
+  backToTop.addEventListener('click', function () {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+}
+
+// 4. Dynamiczny cennik, szybkie chipy, filtr i wykres SVG (index.php)
 const statusInfo = document.getElementById('status');
 const tabelaCialo = document.getElementById('cennik-cialo');
 const poleMax = document.getElementById('max');
 const wykres = document.getElementById('wykres');
+const licznikUslug = document.getElementById('licznik-uslug');
+const chipy = document.querySelectorAll('.chip');
 const SVG_NS = 'http://www.w3.org/2000/svg';
+
+function zaznaczAktywnyChip(wartosc) {
+  chipy.forEach(function (chip) {
+    chip.classList.toggle('chip--active', chip.dataset.max === wartosc);
+  });
+}
 
 function pokazTabele(uslugi) {
   tabelaCialo.innerHTML = '';
+
+  if (licznikUslug) {
+    licznikUslug.textContent = 'Wyświetlono usług: ' + uslugi.length;
+  }
 
   if (uslugi.length === 0) {
     const wiersz = document.createElement('tr');
@@ -51,16 +164,14 @@ function rysujWykres(uslugi) {
 
   if (uslugi.length === 0) {
     const pusty = document.createElementNS(SVG_NS, 'text');
+    pusty.setAttribute('class', 'svg-label');
     pusty.setAttribute('x', 0);
     pusty.setAttribute('y', 32);
-    pusty.setAttribute('font-size', '14');
-    pusty.setAttribute('fill', '#475569');
     pusty.textContent = 'Brak danych do wyświetlenia na wykresie.';
     wykres.append(pusty);
     return;
   }
 
-  // Definicja gradientu dla słupków
   const defs = document.createElementNS(SVG_NS, 'defs');
   const grad = document.createElementNS(SVG_NS, 'linearGradient');
   grad.setAttribute('id', 'barGrad');
@@ -89,20 +200,18 @@ function rysujWykres(uslugi) {
     const dlugosc = (pop / najwieksza) * 330;
 
     const etykieta = document.createElementNS(SVG_NS, 'text');
+    etykieta.setAttribute('class', 'svg-label');
     etykieta.setAttribute('x', 0);
     etykieta.setAttribute('y', y + 16);
-    etykieta.setAttribute('font-size', '14');
-    etykieta.setAttribute('font-weight', '600');
-    etykieta.setAttribute('fill', '#1E293B');
     etykieta.textContent = usluga.nazwa;
 
     const tor = document.createElementNS(SVG_NS, 'rect');
+    tor.setAttribute('class', 'svg-track');
     tor.setAttribute('x', 200);
     tor.setAttribute('y', y);
     tor.setAttribute('width', 330);
     tor.setAttribute('height', 22);
     tor.setAttribute('rx', 11);
-    tor.setAttribute('fill', '#E2E8F0');
 
     wykres.append(etykieta, tor);
 
@@ -118,11 +227,9 @@ function rysujWykres(uslugi) {
     }
 
     const wartosc = document.createElementNS(SVG_NS, 'text');
+    wartosc.setAttribute('class', 'svg-value');
     wartosc.setAttribute('x', 546);
     wartosc.setAttribute('y', y + 16);
-    wartosc.setAttribute('font-size', '14');
-    wartosc.setAttribute('font-weight', '700');
-    wartosc.setAttribute('fill', '#0B1120');
     wartosc.textContent = pop;
 
     wykres.append(wartosc);
@@ -162,11 +269,24 @@ async function wczytajUslugi(max = '') {
 
 if (tabelaCialo && statusInfo && poleMax && wykres) {
   let opoznienie;
+
   poleMax.addEventListener('input', function () {
+    const wartosc = poleMax.value.trim();
+    zaznaczAktywnyChip(wartosc);
     clearTimeout(opoznienie);
     opoznienie = setTimeout(function () {
-      wczytajUslugi(poleMax.value.trim());
+      wczytajUslugi(wartosc);
     }, 300);
+  });
+
+  chipy.forEach(function (chip) {
+    chip.addEventListener('click', function () {
+      const wartosc = chip.dataset.max || '';
+      poleMax.value = wartosc;
+      zaznaczAktywnyChip(wartosc);
+      clearTimeout(opoznienie);
+      wczytajUslugi(wartosc);
+    });
   });
 
   const formularzFiltra = poleMax.closest('form');
@@ -174,9 +294,13 @@ if (tabelaCialo && statusInfo && poleMax && wykres) {
     formularzFiltra.addEventListener('submit', function (event) {
       event.preventDefault();
       clearTimeout(opoznienie);
-      wczytajUslugi(poleMax.value.trim());
+      const wartosc = poleMax.value.trim();
+      zaznaczAktywnyChip(wartosc);
+      wczytajUslugi(wartosc);
     });
   }
 
-  wczytajUslugi(poleMax.value.trim());
+  const poczatkowa = poleMax.value.trim();
+  zaznaczAktywnyChip(poczatkowa);
+  wczytajUslugi(poczatkowa);
 }

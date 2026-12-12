@@ -5,6 +5,34 @@ $imie = trim($_GET['imie'] ?? '');
 if ($imie === '') {
     $imie = 'Gościu';
 }
+date_default_timezone_set('Europe/Warsaw');
+$dzienTygodnia = (int) date('N'); // 1 (poniedziałek) – 7 (niedziela)
+$minutyDnia = ((int) date('H')) * 60 + (int) date('i');
+
+$czyOtwarte = false;
+$statusGodzin = 'Zamknięte · otwieramy w poniedziałek o 9:00';
+
+if ($dzienTygodnia >= 1 && $dzienTygodnia <= 5) {
+    if ($minutyDnia >= 9 * 60 && $minutyDnia < 18 * 60) {
+        $czyOtwarte = true;
+        $statusGodzin = 'Otwarte teraz (do 18:00)';
+    } elseif ($minutyDnia < 9 * 60) {
+        $statusGodzin = 'Zamknięte · otwieramy dzisiaj o 9:00';
+    } elseif ($dzienTygodnia === 5) {
+        $statusGodzin = 'Zamknięte · otwieramy w sobotę o 9:00';
+    } else {
+        $statusGodzin = 'Zamknięte · otwieramy jutro o 9:00';
+    }
+} elseif ($dzienTygodnia === 6) {
+    if ($minutyDnia >= 9 * 60 && $minutyDnia < 14 * 60) {
+        $czyOtwarte = true;
+        $statusGodzin = 'Otwarte teraz (do 14:00)';
+    } elseif ($minutyDnia < 9 * 60) {
+        $statusGodzin = 'Zamknięte · otwieramy dzisiaj o 9:00';
+    } else {
+        $statusGodzin = 'Zamknięte · otwieramy w poniedziałek o 9:00';
+    }
+}
 
 require 'baza.php';
 
@@ -39,23 +67,47 @@ $wysokoscWykresu = max(60, count($uslugi) * 44 + 8);
     <script src="app.js" defer></script>
 </head>
 <body>
+    <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
+
     <header class="site-header">
         <a class="logo" href="#">
             <svg viewBox="0 0 120 64" width="64" height="34" role="img" aria-labelledby="logo-tytul">
                 <title id="logo-tytul">Szprycha</title>
-                <circle cx="28" cy="42" r="18" fill="none" stroke="#4426FF" stroke-width="5"/>
-                <circle cx="92" cy="42" r="18" fill="none" stroke="#4426FF" stroke-width="5"/>
-                <polyline points="28,42 48,14 80,14 92,42" fill="none" stroke="#0B1120" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
-                <polyline points="48,14 60,42 80,14" fill="none" stroke="#0B1120" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+                <circle class="logo-wheel" cx="28" cy="42" r="18" fill="none" stroke="#4426FF" stroke-width="5"/>
+                <circle class="logo-wheel" cx="92" cy="42" r="18" fill="none" stroke="#4426FF" stroke-width="5"/>
+                <polyline class="logo-frame" points="28,42 48,14 80,14 92,42" fill="none" stroke="#0B1120" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+                <polyline class="logo-frame" points="48,14 60,42 80,14" fill="none" stroke="#0B1120" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
             </svg>
             <span>Szprycha</span>
         </a>
-        <button class="menu-toggle" type="button" aria-expanded="false">Menu</button>
+
+        <div class="header-controls">
+            <button class="menu-toggle" type="button" aria-expanded="false">Menu</button>
+            <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Przełącz tryb ciemny" aria-pressed="false" title="Zmień motyw">
+                <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+                </svg>
+                <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="5"/>
+                    <line x1="12" y1="1" x2="12" y2="3"/>
+                    <line x1="12" y1="21" x2="12" y2="23"/>
+                    <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/>
+                    <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+                    <line x1="1" y1="12" x2="3" y2="12"/>
+                    <line x1="21" y1="12" x2="23" y2="12"/>
+                    <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/>
+                    <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+                </svg>
+            </button>
+        </div>
+
         <nav class="menu" aria-label="Nawigacja główna">
             <a href="#uslugi">Usługi</a>
+            <a href="#proces">Jak działamy</a>
             <a href="#cennik">Cennik</a>
+            <a href="#faq">FAQ</a>
             <a href="#kontakt">Kontakt</a>
-            <a href="react.html">Wersja React</a>
+            <a href="react.html">React</a>
             <a href="admin.php" class="menu-cta">Panel CMS</a>
         </nav>
     </header>
@@ -64,17 +116,23 @@ $wysokoscWykresu = max(60, count($uslugi) * 44 + 8);
         <section class="hero" aria-label="Wprowadzenie">
             <div>
                 <p class="powitanie">
-                    <span class="status-dot" aria-hidden="true"></span>
-                    Cześć, <?= htmlspecialchars($imie) ?>! Otwarte dzisiaj do 18:00
-                </p>
+    <span id="status-dot" class="status-dot<?= $czyOtwarte ? '' : ' status-dot--closed' ?>" aria-hidden="true"></span>
+    <span>Cześć, <?= htmlspecialchars($imie) ?>! <span id="status-godzin"><?= htmlspecialchars($statusGodzin) ?></span></span>
+</p>
                 <h1>Pracownia Rowerowa Szprycha</h1>
                 <p class="hero-lead">
                     Precyzyjny serwis rowerowy w Bydgoszczy. Przygotowujemy rowery szosowe, gravelowe, MTB i miejskie — z jasnym cennikiem przed rozpoczęciem prac.
                 </p>
                 <div class="hero-actions">
+                    
                     <a class="btn-primary" href="#cennik">Sprawdź aktualny cennik</a>
                     <a class="btn-secondary" href="#uslugi">Zobacz pakiety usług</a>
                 </div>
+                
+                <p class="hero-rating">
+                    <span class="stars" aria-hidden="true">★★★★★</span>
+                    <strong>4.9 / 5.0</strong> — ocenione przez ponad 180 rowerzystów z Bydgoszczy
+                </p>
             </div>
 
             <div class="hero-panel" aria-label="Atuty pracowni">
@@ -187,11 +245,37 @@ $wysokoscWykresu = max(60, count($uslugi) * 44 + 8);
             </div>
         </section>
 
+        <section id="proces">
+            <div class="section-head">
+                <p class="section-kicker">Przejrzyste zasady</p>
+                <h2>Jak wygląda serwis?</h2>
+                <p class="section-desc">Bez niespodzianek przy odbiorze — każdą dodatkową część konsultujemy telefonicznie przed wymianą.</p>
+            </div>
+
+            <ol class="steps">
+                <li class="step-card">
+                    <span class="step-num" aria-hidden="true">01</span>
+                    <h3>Zostawiasz rower</h3>
+                    <p>Przywozisz sprzęt bez umawiania na prostą naprawę lub rezerwujesz termin przeglądu telefonicznie.</p>
+                </li>
+                <li class="step-card">
+                    <span class="step-num" aria-hidden="true">02</span>
+                    <h3>Diagnoza i wycena</h3>
+                    <p>Sprawdzamy zużycie napędu, hamulców i łożysk, po czym podajemy dokładny koszt oraz czas odbioru.</p>
+                </li>
+                <li class="step-card">
+                    <span class="step-num" aria-hidden="true">03</span>
+                    <h3>SMS i odbiór</h3>
+                    <p>Po jeździe próbnej wysyłamy wiadomość SMS, że rower jest gotowy do drogi z 30-dniową gwarancją.</p>
+                </li>
+            </ol>
+        </section>
+
         <section id="cennik">
             <div class="section-head">
                 <p class="section-kicker">Aktualne stawki na żywo</p>
                 <h2>Cennik</h2>
-                <p class="section-desc">Lista aktualizowana bezpośrednio z naszej bazy usług. Wpisz budżet maksymalny, aby natychmiast zawęzić wyniki.</p>
+                <p class="section-desc">Wybierz gotowy przedział cenowy albo wpisz własną kwotę maksymalną.</p>
             </div>
 
             <div class="panel-box">
@@ -204,6 +288,16 @@ $wysokoscWykresu = max(60, count($uslugi) * 44 + 8);
                         <a href="index.php#cennik">Wyczyść filtr</a>
                     <?php endif; ?>
                 </form>
+
+                <div class="filter-meta">
+                    <div class="filter-chips" role="group" aria-label="Szybkie progi cenowe">
+                        <button type="button" class="chip<?= $maxRaw === '' ? ' chip--active' : '' ?>" data-max="">Wszystkie</button>
+                        <button type="button" class="chip<?= $maxRaw === '50' ? ' chip--active' : '' ?>" data-max="50">Do 50 zł</button>
+                        <button type="button" class="chip<?= $maxRaw === '100' ? ' chip--active' : '' ?>" data-max="100">Do 100 zł</button>
+                        <button type="button" class="chip<?= $maxRaw === '200' ? ' chip--active' : '' ?>" data-max="200">Do 200 zł</button>
+                    </div>
+                    <p id="licznik-uslug" class="results-count">Wyświetlono usług: <?= count($uslugi) ?></p>
+                </div>
 
                 <p id="status" role="status"></p>
 
@@ -242,15 +336,38 @@ $wysokoscWykresu = max(60, count($uslugi) * 44 + 8);
                                 $pop = (int) $usluga['popularnosc'];
                                 $dlugosc = ($pop / $najwiekszaPop) * 330;
                             ?>
-                            <text x="0" y="<?= $y + 16 ?>" font-size="14" font-weight="600" fill="#1E293B"><?= htmlspecialchars($usluga['nazwa']) ?></text>
-                            <rect x="200" y="<?= $y ?>" width="330" height="22" rx="11" fill="#E2E8F0"/>
+                            <text class="svg-label" x="0" y="<?= $y + 16 ?>"><?= htmlspecialchars($usluga['nazwa']) ?></text>
+                            <rect class="svg-track" x="200" y="<?= $y ?>" width="330" height="22" rx="11"/>
                             <?php if ($dlugosc > 0): ?>
                                 <rect x="200" y="<?= $y ?>" width="<?= $dlugosc ?>" height="22" rx="11" fill="url(#barGrad)"/>
                             <?php endif; ?>
-                            <text x="546" y="<?= $y + 16 ?>" font-size="14" font-weight="700" fill="#0B1120"><?= $pop ?></text>
+                            <text class="svg-value" x="546" y="<?= $y + 16 ?>"><?= $pop ?></text>
                         <?php endforeach; ?>
                     </svg>
                 </div>
+            </div>
+        </section>
+
+        <section id="faq">
+            <div class="section-head">
+                <p class="section-kicker">Baza wiedzy</p>
+                <h2>Najczęstsze pytania</h2>
+                <p class="section-desc">Krótkie odpowiedzi na pytania, które najczęściej zadają nam klienci przed pierwszą wizytą.</p>
+            </div>
+
+            <div class="faq-list">
+                <details class="faq-item">
+                    <summary>Czy muszę umawiać się wcześniej na wymianę dętki lub regulację?</summary>
+                    <p class="faq-body">Drobne naprawy (wymiana dętki, regulacja przerzutki czy klocków) wykonujemy z marszu, często tego samego dnia. Na pełny przegląd sezonowy warto zadzwonić dzień wcześniej.</p>
+                </details>
+                <details class="faq-item">
+                    <summary>Czy serwisujecie również rowery elektryczne (e-bike)?</summary>
+                    <p class="faq-body">Tak — obsługujemy część mechaniczną wszystkich rowerów elektrycznych (napędy, hamulce hydrauliczne, wzmacniane koła i opony) oraz podstawową diagnostykę układów Bosch i Shimano Steps.</p>
+                </details>
+                <details class="faq-item">
+                    <summary>Jakie formy płatności akceptujecie przy odbiorze?</summary>
+                    <p class="faq-body">Możesz zapłacić kartą zbliżeniowo, telefonem (Apple Pay / Google Pay), BLIK-iem oraz gotówką. Na każdą usługę wystawiamy paragon lub fakturę VAT.</p>
+                </details>
             </div>
         </section>
     </main>
@@ -282,5 +399,7 @@ $wysokoscWykresu = max(60, count($uslugi) * 44 + 8);
             <span>Bydgoszcz · Serwis rowerowy</span>
         </div>
     </footer>
+
+    <button id="back-to-top" class="back-to-top" type="button" aria-label="Wróć na górę strony" title="Wróć na górę">↑</button>
 </body>
 </html>
