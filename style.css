@@ -1148,3 +1148,17 @@ footer a:hover {
         transition-duration: 0.01ms !important;
     }
 }
+@keyframes obracaj-kolo {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.logo-wheel {
+  transform-box: fill-box;
+  transform-origin: center;
+  stroke-dasharray: 22 6.3;
+}
+
+.logo:hover .logo-wheel {
+  animation: obracaj-kolo 1.2s linear infinite;
+}
